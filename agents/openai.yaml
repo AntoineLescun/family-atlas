@@ -1,0 +1,4 @@
+interface:
+  display_name: "Family Atlas"
+  short_description: "Research a family and make a book and interactive atlas"
+  default_prompt: "Use $family-atlas to start with what I know and build a sourced family history book and a private interactive atlas."

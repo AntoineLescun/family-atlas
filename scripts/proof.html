@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family atlas</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;padding:3vw;color:#37261c;background:#fcf9f2;font:17px/1.5 Georgia,serif}h1{font-size:clamp(32px,6vw,66px);line-height:1.08;margin:18px 0}h2{font-weight:400;border-top:1px solid #b49e83;padding-top:12px}small,label,button,input,select,summary{font:15px/1.4 system-ui;color:#673917}button,input,select{background:white;border:1px solid #b49e83;padding:8px;margin:3px;max-width:100%}button,summary{cursor:pointer}button[aria-pressed=true]{background:#452e22;color:white}#window{overflow:auto;max-height:62vh;background:#f4eee2}#tree{position:relative;transform-origin:0 0}#tree button{position:absolute;width:182px;height:70px;margin:0;overflow:auto;line-height:1.15}svg{display:block;max-width:100%}article{padding:8px 0;border-bottom:1px solid #dccfbb;break-inside:avoid}h3{margin:6px 0}#detail{padding:12px 0}p{margin:6px 0}#map{max-height:340px}#window:focus,button:focus{outline:3px solid #98601f} @media print{nav,input,select,summary{display:none}#window{max-height:none}body{background:white;font-size:11pt}}
+</style>
+<small>FAMILY HISTORY · READER PROOF</small><h1 id="title"></h1>
+<nav><input type="search" id="search" aria-label="Find a name" placeholder="Find a name"><select id="branch" aria-label="Branch"><option value="">All branches</option></select><button id="all">Reset</button><button id="fit">Fit tree</button><button id="plus">Zoom in</button><button id="minus">Zoom out</button></nav>
+<p id="count"></p><small>Solid line = established parentage. Dotted line = uncertain. Select a name to see the evidence.</small>
+<div id="window" tabindex="0" aria-label="Scrollable family tree"><div id="frame"><div id="tree"></div></div></div>
+<section id="detail" aria-live="polite"></section>
+<h2>Places through time</h2><label id="range">Through <output id="year"></output> <input id="time" type="range"></label>
+<svg id="map" viewBox="0 0 600 240" aria-label="Relative locations, north up"></svg><div id="places"></div><div id="stories"></div>
+<h2>Sources</h2><ol id="sources"></ol>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), people=data.people, links=data.links
+const add=(parent,tag,text)=>{let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+const svg=(p,tag,attrs)=>{let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)e.setAttribute(k,attrs[k]);p.append(e);return e}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const refs=(p,r)=>{let block=add(p,'details','');add(block,'summary','Evidence');for(let id of r)add(block,'p',data.sources.find(x=>x.id===id).citation)}
+document.title=$('title').textContent=data.title
+for(let s of data.sources)add($('sources'),'li',s.citation)
+for(let s of new Set(people.map(p=>p.branch)))add($('branch'),'option',s).value=s
+const years=data.events.map(e=>e.year).filter(Number.isInteger)
+$('range').hidden=!years.length
+let time=$('time');time.min=years.length?Math.min(...years):0;time.max=years.length?Math.max(...years):0;time.value=time.max
+let selected='',place='',W,H,scale=1
+function zoom(z){scale=z;$('frame').style.width=W*z+'px';$('frame').style.height=H*z+'px';$('tree').style.transform='scale('+z+')'}
+function fit(){zoom(Math.min(1,$('window').clientWidth/W,innerHeight*.59/H))}
+function choose(id){selected=id;place='';$('branch').value='';$('search').value='';draw();let node=$('tree').querySelector('[aria-pressed=true]');if(node)node.scrollIntoView({block:'nearest',inline:'nearest'})}
+function draw(){
+ const visible=people.filter(p=>(!$('branch').value||p.branch===$('branch').value)&&norm([p.name,...(p.aliases||[])].join(' ')).includes(norm($('search').value)))
+ $('count').textContent=visible.length+' of '+people.length+' people'
+ let levels=[...new Set(visible.map(p=>p.level))].sort((a,b)=>a-b),pos=new Map(),tree=$('tree');tree.replaceChildren()
+ let rows=levels.map(n=>visible.filter(p=>p.level===n));W=210*Math.max(1,...rows.map(r=>r.length));H=112*Math.max(1,rows.length)
+ tree.style.width=W+'px';tree.style.height=H+'px'
+ rows.forEach((r,j)=>r.forEach((p,i)=>pos.set(p.id,[(i+.5)*W/r.length,112*j+18])))
+ let art=svg(tree,'svg',{width:W,height:H})
+ for(let l of links)if(pos.has(l.parent)&&pos.has(l.child)){
+  let [x,y]=pos.get(l.parent),[u,v]=pos.get(l.child)
+  svg(art,'line',{x1:x,y1:y+70,x2:u,y2:v,stroke:'#765035','stroke-width':2,'stroke-dasharray':l.status==='established'?'none':'4 5'})
+ }
+ for(let p of visible){let [x,y]=pos.get(p.id),b=add(tree,'button',p.name);add(b,'br','');b.append(p.dates);b.style.left=x-91+'px';b.style.top=y+'px';b.onclick=()=>choose(p.id);b.setAttribute('aria-pressed',p.id===selected)}
+ zoom(scale)
+ let panel=$('detail');panel.replaceChildren()
+ let person=people.find(p=>p.id===selected)
+ if(person){add(panel,'h3',person.name+' · '+person.dates);refs(panel,person.refs)
+ for(let l of links)if([l.child,l.parent].includes(selected)){let par=l.child===selected,rel=people.find(p=>p.id===(par?l.parent:l.child));add(panel,'button',(par?'Parent':'Child')+' · '+rel.name+' ('+l.status+')').onclick=()=>choose(rel.id);refs(panel,l.refs)}}
+ $('year').textContent=time.value
+ let events=data.events.filter(e=>(e.year===null||e.year<=+time.value)&&e.people.some(id=>selected?id===selected:pos.has(id))).sort((a,b)=>(a.year??Infinity)-(b.year??Infinity))
+ let map=$('map'),places=$('places'),stories=$('stories');map.replaceChildren();places.replaceChildren();stories.replaceChildren()
+ let geo=events.filter(e=>e.lat!=null),names=[...new Set(events.map(e=>e.place))]
+ map.style.display=geo.length?'block':'none'
+ if(geo.length){let xs=geo.map(e=>e.lon),ys=geo.map(e=>e.lat),low=Math.min(...xs),high=Math.max(...ys),dx=Math.max(...xs)-low,dy=high-Math.min(...ys)
+ let ratio=Math.max(.01,Math.cos((high-dy/2)*Math.PI/180)),k=Math.min(520/(dx*ratio||1e-6),180/(dy||1e-6))
+ for(let e of geo){let x=300+(e.lon-low-dx/2)*ratio*k,y=120+(high-e.lat-dy/2)*k
+ let dot=svg(map,'circle',{cx:x,cy:y,r:9,fill:e.place===place?'#43281b':'#ad642d'});svg(dot,'title',{}).textContent=e.place;dot.onclick=()=>{place=e.place;draw()};svg(map,'text',{x:x+11,y:y-5}).textContent=names.indexOf(e.place)+1}}
+ if(!names.includes(place))place=''
+ for(let [i,s] of names.entries()){let b=add(places,'button',(i+1)+' · '+s);b.setAttribute('aria-pressed',s===place);b.onclick=()=>{place=place===s?'':s;draw()}}
+ for(let e of events.filter(e=>!place||e.place===place)){let a=add(stories,'article','');add(a,'small',(e.year??'Undated')+' · '+e.place+' · '+e.status);add(a,'h3',e.title);add(a,'p',e.text);refs(a,e.refs)}
+ if(!stories.children.length)add(stories,'p','No matching events.')
+}
+$('all').onclick=()=>{time.value=time.max;choose('');fit()}
+$('fit').onclick=fit;$('plus').onclick=()=>zoom(Math.min(3,scale*1.5));$('minus').onclick=()=>zoom(scale/1.5)
+$('branch').onchange=$('search').oninput=()=>{selected=place='';draw();fit()}
+time.oninput=draw;draw();fit()
+</script></html>

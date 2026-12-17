@@ -1,0 +1,18 @@
+{
+  "title": "The Orchard House",
+  "sources": [
+    {"id":"s1","citation":"Fictional village register, 1905, act 8, view 12","private":false,"approved":true},
+    {"id":"s2","citation":"Fictional household notebook, leaf 3, undated","private":false,"approved":true}
+  ],
+  "people": [
+    {"id":"a","name":"Adèle Vale","aliases":["Ada"],"branch":"Vale","dates":"born about 1880","refs":["s2"],"private":false,"approved":true},
+    {"id":"b","name":"Robin Vale","branch":"Vale","dates":"born 1905","refs":["s1"],"private":false,"approved":true}
+  ],
+  "links": [
+    {"parent":"a","child":"b","status":"probable","refs":["s1","s2"],"private":false,"approved":true}
+  ],
+  "events": [
+    {"title":"A birth at the orchard","year":1905,"place":"Example village","lat":45.1,"lon":1.3,"text":"The register gives the house name beside Robin’s entry.","people":["b"],"status":"established","refs":["s1"],"private":false,"approved":true},
+    {"title":"A name in the notebook","year":null,"place":"Example village","text":"The notebook calls Adèle by the name Ada.","people":["a"],"status":"possible","refs":["s2"],"private":false,"approved":true}
+  ]
+}
