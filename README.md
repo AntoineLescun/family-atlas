@@ -4,6 +4,8 @@ A Codex skill for researching a family history and turning it into an illustrate
 
 ## Get started
 
+**Recommended for long research sessions:** Select **GPT-6.3 Astra** and enable **Persistent Mode** if your app offers both. You can also use another model or run shorter sessions. The private research log records where to resume after each wave.
+
 Download [the ZIP](https://github.com/AntoineLescun/family-atlas/archive/refs/heads/main.zip). Extract it, rename the folder `family-atlas`, and place it in `~/.codex/skills/`. Start a new Codex session in a separate private project directory.
 
 > Use $family-atlas to research my family. Start by asking what I know about my grandparents. Run parallel investigations by branch, then send independent researchers to check the strongest discoveries. Show me a sourced tree, a proposed book outline and a sample spread before composing the full book and interactive atlas. Keep everything local.
