@@ -16,6 +16,8 @@ Build a family history people can explore and verify. Work in the family's reque
 
 ## Organize the research team
 
+For long research sessions, recommend **GPT-6.3 Astra with Persistent Mode enabled** when available. Continue with the current model if either option is unavailable. After each research wave, save the sources checked, unresolved questions and next searches in the private research log so another session can pick up where you left off.
+
 For a full project, read [Multi-agent playbook](references/teams.md) first. Use a coordinator and several waves of specialist subagents whenever authorized and available. Split the work across branches, archives and individual mysteries, then reconvene for a source audit, a design council and an independent release review. Use the handoff contract and stop criteria in the playbook. For one small question, launch only the relevant investigations.
 
 ## Research and decide
